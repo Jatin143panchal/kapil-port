@@ -1,6 +1,8 @@
-# Royal Blue Design Studio
+# Kapil Port
 
-Marketing site for Royal Blue Design Studio — built with TanStack Start, React 19, Tailwind CSS, and deployed to Cloudflare Workers.
+Production portfolio site — TanStack Start, React 19, Tailwind CSS, deployed on **Cloudflare Workers**.
+
+**Repository:** https://github.com/Jatin143panchal/kapil-port
 
 ## Local development
 
@@ -9,47 +11,65 @@ npm install
 npm run dev
 ```
 
-Open [http://localhost:8080](http://localhost:8080) (Vite picks the next free port if 8080 is busy).
+Open http://localhost:8080 (Vite uses the next free port if 8080 is busy).
 
-## Build
+## Production deploy (recommended — GitHub Actions)
 
-```bash
-npm run build
+### 1. GitHub secrets
+
+In **kapil-port → Settings → Secrets and variables → Actions**, add:
+
+| Secret | Where to get it |
+|--------|-----------------|
+| `CLOUDFLARE_API_TOKEN` | [Cloudflare API Tokens](https://dash.cloudflare.com/profile/api-tokens) — template **Edit Cloudflare Workers** |
+| `CLOUDFLARE_ACCOUNT_ID` | Cloudflare dashboard → Workers & Pages → right sidebar **Account ID** |
+
+### 2. Push to `main`
+
+Every push to `main` runs:
+
+1. **CI** — lint + production build
+2. **Deploy** — `wrangler deploy` using the built worker at `dist/server/wrangler.json`
+
+Live URL after deploy: `https://kapil-port.<your-subdomain>.workers.dev`
+
+### 3. Custom domain (optional)
+
+Cloudflare dashboard → **Workers & Pages** → **kapil-port** → **Settings** → **Domains & Routes** → add your domain.
+
+---
+
+## Cloudflare dashboard (Git-connected build)
+
+If you connect the repo in Cloudflare instead of GitHub Actions:
+
+| Setting | Value |
+|---------|--------|
+| **Production branch** | `main` |
+| **Build command** | `npm ci && npm run build` |
+| **Deploy command** | `npx wrangler deploy --config dist/server/wrangler.json` |
+| **Root directory** | `/` |
+| **Node.js version** | `22` |
+
+Do **not** set a static output folder like `dist/client` — this app is SSR on Workers.
+
+`wrangler.json` at the repo root is valid strict JSON (required by Cloudflare’s build parser).
+
+---
+
+## Local deploy
+
+```powershell
+$env:CLOUDFLARE_API_TOKEN = "your-token"
+$env:CLOUDFLARE_ACCOUNT_ID = "your-account-id"
+npm run deploy
 ```
-
-## Deploy to Cloudflare
-
-### Option A — Local deploy
-
-1. Create a [Cloudflare API token](https://developers.cloudflare.com/fundamentals/api/get-started/create-token/) with **Workers Scripts: Edit** permission.
-2. Set env vars (PowerShell example):
-
-   ```powershell
-   $env:CLOUDFLARE_API_TOKEN = "your-token"
-   $env:CLOUDFLARE_ACCOUNT_ID = "your-account-id"
-   ```
-
-3. Run: `npm run deploy`
-
-The worker name is `royal-blue-design-studio` (see `wrangler.jsonc`).
-
-### Option B — GitHub Actions (recommended)
-
-After pushing to GitHub, add these repository secrets under **Settings → Secrets and variables → Actions**:
-
-| Secret | Description |
-|--------|-------------|
-| `CLOUDFLARE_API_TOKEN` | API token with Workers deploy permission |
-| `CLOUDFLARE_ACCOUNT_ID` | Your Cloudflare account ID |
-
-Every push to `main` runs `.github/workflows/deploy.yml` and deploys automatically.
 
 ## Scripts
 
 | Script | Description |
 |--------|-------------|
-| `npm run dev` | Start dev server |
+| `npm run dev` | Dev server |
 | `npm run build` | Production build |
-| `npm run deploy` | Build and deploy to Cloudflare Workers |
-| `npm run lint` | Run ESLint |
-| `npm run format` | Format with Prettier |
+| `npm run deploy` | Build + deploy to Cloudflare |
+| `npm run lint` | ESLint |
