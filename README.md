@@ -13,7 +13,30 @@ npm run dev
 
 Open http://localhost:8080 (Vite uses the next free port if 8080 is busy).
 
-## Production deploy (recommended — GitHub Actions)
+## Deploy on Netlify
+
+1. [Import repo](https://app.netlify.com/start) → **kapil-port**
+2. Build settings are auto-read from `netlify.toml`:
+   - Build: `npm run build`
+   - Publish: `dist/client`
+3. Deploy — SSR runs on Netlify Functions automatically.
+
+Or CLI: `npx netlify deploy --build --prod`
+
+---
+
+## Deploy on Vercel
+
+1. [Import repo](https://vercel.com/new) → **kapil-port**
+2. Framework: **Other** (Vercel detects Nitro output from `vercel.json`)
+3. Build: `npm run build` · Install: `npm ci`
+4. Deploy — SSR via Vercel Functions (Fluid Compute).
+
+Or CLI: `npx vercel --prod`
+
+---
+
+## Production deploy — Cloudflare (GitHub Actions)
 
 ### 1. GitHub secrets
 
@@ -70,6 +93,9 @@ npm run deploy
 | Script | Description |
 |--------|-------------|
 | `npm run dev` | Dev server |
-| `npm run build` | Production build |
+| `npm run build` | Production build (auto-detects host: Cloudflare / Netlify / Vercel) |
+| `npm run build:netlify` | Build for Netlify |
+| `npm run build:vercel` | Build for Vercel |
+| `npm run build:cloudflare` | Build for Cloudflare Workers |
 | `npm run deploy` | Build + deploy to Cloudflare |
 | `npm run lint` | ESLint |
