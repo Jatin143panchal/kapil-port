@@ -19,10 +19,30 @@ npm run build
 
 ## Deploy to Cloudflare
 
-1. Log in: `npx wrangler login`
-2. Deploy: `npm run deploy`
+### Option A — Local deploy
+
+1. Create a [Cloudflare API token](https://developers.cloudflare.com/fundamentals/api/get-started/create-token/) with **Workers Scripts: Edit** permission.
+2. Set env vars (PowerShell example):
+
+   ```powershell
+   $env:CLOUDFLARE_API_TOKEN = "your-token"
+   $env:CLOUDFLARE_ACCOUNT_ID = "your-account-id"
+   ```
+
+3. Run: `npm run deploy`
 
 The worker name is `royal-blue-design-studio` (see `wrangler.jsonc`).
+
+### Option B — GitHub Actions (recommended)
+
+After pushing to GitHub, add these repository secrets under **Settings → Secrets and variables → Actions**:
+
+| Secret | Description |
+|--------|-------------|
+| `CLOUDFLARE_API_TOKEN` | API token with Workers deploy permission |
+| `CLOUDFLARE_ACCOUNT_ID` | Your Cloudflare account ID |
+
+Every push to `main` runs `.github/workflows/deploy.yml` and deploys automatically.
 
 ## Scripts
 
